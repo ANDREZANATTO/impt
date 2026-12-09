@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resolução do desafio · IMPT</title>
+
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#161c52">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="../"><span class="mark">IM</span><span><b>IMPT</b><small>Instituto Matemática para Todos</small></span></a>
+<nav aria-label="Principal"><a href="../">Início</a><a href="../livros/">Livros</a><a href="../sobre/">Sobre</a></nav>
+</div></header>
+
+<main class="res">
+<p class="eyebrow">Livro 1 · Da Conta à Prova · Desafio</p>
+<h1>A fórmula de Euler para números primos</h1>
+
+<div id="gate">
+<p>Esta é a página da resolução. Lembre o desafio do livro:</p>
+<div class="formula">n² + n + 41</div>
+<p style="text-align:center;font-size:19px">Será que essa fórmula dá <b>sempre</b> um número primo? <br>Ela é falsa. Consegue <b>provar</b> que é?</p>
+<div class="gate">
+<h2>Já tentou?</h2>
+<p>Tentar sozinho(a) é o que mais ensina. Quando quiser, veja a resolução.</p>
+<button class="btn dark" id="reveal" type="button">Já tentei, mostrar a resolução</button>
+</div>
+</div>
+
+<div id="solution" hidden>
+<p>A fórmula é atribuída a Euler. Veja ela sendo testada, caso a caso:</p>
+<div class="stage"><canvas id="cv" width="1000" height="1000" aria-label="Animação: n ao quadrado mais n mais 41 testado de n igual a 0 até 40"></canvas></div>
+<div class="row">
+<button class="btn dark" id="again" type="button">Ver de novo</button>
+<a class="btn line" href="ar/">Ver em realidade aumentada</a>
+</div>
+
+<div class="proof">
+<p><b>Resolução.</b> A fórmula funciona de <span class="math">n = 0</span> até <span class="math">n = 39</span>: quarenta acertos seguidos! Mas para <span class="math">n = 40</span> temos</p>
+<p style="text-align:center" class="math">40² + 40 + 41 = 1681 = 41 · 41,</p>
+<p>que não é primo. Esse <b>único</b> caso já basta para mostrar que a afirmação é falsa: ele é um <b>contraexemplo</b>.</p>
+</div>
+
+<h3>Por que quebra justamente em 40?</h3>
+<p>Note que <span class="math">n² + n + 41 = n(n + 1) + 41</span>. Quando <span class="math">n = 40</span>, o número <span class="math">n + 1</span> vale 41, então os dois termos são múltiplos de 41, e a soma também. Em <span class="math">n = 41</span> acontece o mesmo: <span class="math">41² + 41 + 41 = 41 · 43</span>.</p>
+
+<h3>O que aprendemos</h3>
+<p>Testar muitos casos <b>não prova</b> que algo vale sempre. Se você tivesse parado de testar no 39, ficaria convencido de algo falso. Já <b>um só caso que falha</b> prova que a afirmação não vale.</p>
+<p class="note">A história por trás: procurou-se por muito tempo uma fórmula simples que desse só primos. Hoje se sabe que nenhum polinômio não constante consegue isso (resultado atribuído a Goldbach).</p>
+</div>
+</main>
+
+<footer><div class="wrap">
+<b>IMPT · Instituto Matemática para Todos</b><br>
+Coleção <i>Matemática Pura e Aplicada · Formação Olímpica</i> ·
+<a href="../livros/">Livros</a> · <a href="../sobre/">Sobre</a>
+</div></footer>
+
+<script src="../assets/euler-anim.js"></script>
+<script>
+(function(){
+  var anim=null;
+  document.getElementById('reveal').addEventListener('click',function(){
+    document.getElementById('gate').hidden=true;
+    document.getElementById('solution').hidden=false;
+    anim=EulerAnim.mount(document.getElementById('cv'));
+    document.getElementById('solution').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  document.getElementById('again').addEventListener('click',function(){ if(anim) anim.restart(); });
+})();
+</script>
+</body>
+</html>
