@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Realidade aumentada · IMPT</title>
+
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#161c52">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="stylesheet" href="../../assets/style.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+</head>
+<body class="ar">
+
+<div class="arintro" id="intro"><div class="box">
+<h1>Realidade aumentada</h1>
+<p>Aponte a câmera do celular para o <b>selo do desafio</b> no livro (a lupa sobre o mosaico). A resolução aparece em cima dele.</p>
+<button class="btn" id="go" type="button">Abrir a câmera</button>
+<small>O navegador vai pedir permissão para usar a câmera. As imagens não saem do seu aparelho.</small>
+<small><a href="../" style="color:#f3e7c6">Prefiro ver só a animação, sem câmera</a></small>
+</div></div>
+<div id="ar"></div>
+<div class="arbar" id="bar" hidden><a href="../">&larr; Voltar</a><button id="restart" type="button">Recomeçar</button></div>
+<div class="arhint" id="hint" hidden>Aponte para o selo do livro</div>
+
+
+<script type="importmap">{"imports":{"three":"../../vendor/three.module.js","three/addons/renderers/CSS3DRenderer.js":"../../vendor/CSS3DRenderer.js"}}</script>
+<script src="../../assets/euler-anim.js"></script>
+<script type="module">
+import {MindARThree} from '../../vendor/mindar-image-three.prod.js';
+import * as THREE from 'three';
+
+const intro=document.getElementById('intro'), bar=document.getElementById('bar'), hint=document.getElementById('hint');
+let t0=null, running=false;
+
+async function start(){
+  intro.hidden=true; bar.hidden=false; hint.hidden=false;
+  try{
+    const mindar=new MindARThree({container:document.getElementById('ar'), imageTargetSrc:'../../ar/euler.mind', maxTrack:1});
+    const {renderer,scene,camera}=mindar;
+    const cv=document.createElement('canvas'); cv.width=cv.height=1024;
+    const ctx=cv.getContext('2d');
+    const tex=new THREE.CanvasTexture(cv);
+    if('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace=THREE.SRGBColorSpace; else tex.encoding=THREE.sRGBEncoding;
+    const plane=new THREE.Mesh(new THREE.PlaneGeometry(1,1), new THREE.MeshBasicMaterial({map:tex,transparent:true}));
+    const anchor=mindar.addAnchor(0);
+    anchor.group.add(plane);
+    anchor.onTargetFound=()=>{ if(t0===null) t0=performance.now(); hint.hidden=true; };
+    anchor.onTargetLost=()=>{ hint.hidden=false; };
+    document.getElementById('restart').addEventListener('click',()=>{ t0=performance.now(); });
+    await mindar.start();
+    running=true;
+    renderer.setAnimationLoop(()=>{
+      if(t0!==null){
+        let t=performance.now()-t0;
+        if(t>EulerAnim.TOTAL){ t0=performance.now(); t=0; }
+        EulerAnim.draw(ctx,1024,1024,t,{panel:true});
+        tex.needsUpdate=true;
+      }
+      renderer.render(scene,camera);
+    });
+  }catch(e){
+    console.error(e);
+    hint.hidden=false; hint.classList.add('arerr');
+    hint.innerHTML='Não consegui abrir a câmera. Verifique a permissão do navegador ou <a href="../" style="color:#f3e7c6">veja a animação sem câmera</a>.';
+  }
+}
+document.getElementById('go').addEventListener('click',start);
+</script>
+</body>
+</html>
