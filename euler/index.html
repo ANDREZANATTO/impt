@@ -45,6 +45,7 @@ async function start(){
     if('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace=THREE.SRGBColorSpace; else tex.encoding=THREE.sRGBEncoding;
     const plane=new THREE.Mesh(new THREE.PlaneGeometry(1,1), new THREE.MeshBasicMaterial({map:tex,transparent:true}));
     const anchor=mindar.addAnchor(0);
+    plane.scale.set(2,2,1); plane.position.set(0,0,0.01); /* animação maior que o selo, sobre o texto ao lado */
     anchor.group.add(plane);
     anchor.onTargetFound=()=>{ if(t0===null) t0=performance.now(); hint.hidden=true; };
     anchor.onTargetLost=()=>{ hint.hidden=false; };
